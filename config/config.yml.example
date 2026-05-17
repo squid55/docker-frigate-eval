@@ -1,0 +1,73 @@
+mqtt:
+  enabled: false
+
+go2rtc:
+  streams:
+    phone:
+      # Fill in your RTSP source. For iOS IP Camera Lite the default form is:
+      #   rtsp://<user>:<pass>@<phone-lan-ip>:8554/live
+      # The trailing query params tune go2rtc reconnect behavior.
+      - "rtsp://USER:PASS@CAMERA_LAN_IP:8554/live#timeout=30#backchannel=0"
+
+detectors:
+  ov:
+    type: openvino
+    device: CPU  # AMD systems: CPU only. Intel iGPU: change to GPU.
+
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+
+cameras:
+  phone:
+    enabled: true
+    ffmpeg:
+      input_args:
+        - -an
+        - -allowed_media_types
+        - video
+        - -avoid_negative_ts
+        - make_zero
+        - -fflags
+        - +genpts+discardcorrupt
+        - -rtsp_transport
+        - tcp
+        - -timeout
+        - "5000000"
+        - -use_wallclock_as_timestamps
+        - "1"
+        - -analyzeduration
+        - "20000000"
+        - -probesize
+        - "20000000"
+      inputs:
+        - path: rtsp://127.0.0.1:8554/phone
+          roles:
+            - detect
+            - record
+    detect:
+      width: 640
+      height: 480
+      fps: 5
+    record:
+      enabled: true
+      alerts:
+        retain:
+          days: 7
+      detections:
+        retain:
+          days: 3
+      continuous:
+        days: 0
+      motion:
+        days: 1
+    snapshots:
+      enabled: true
+      retain:
+        default: 1
+
+version: 0.17-0

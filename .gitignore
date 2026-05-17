@@ -1,0 +1,18 @@
+# config/ — ignore everything except the example template (whitelist pattern)
+# Frigate auto-generates DBs, secrets, backups, model cache, logs inside.
+config/*
+config/.*
+!config/config.yml.example
+
+# .env with credentials — copy from .env.example
+.env
+
+# Recordings, snapshots, exports
+storage/
+
+# Editor/OS junk
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
